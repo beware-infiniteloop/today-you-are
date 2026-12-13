@@ -1,29 +1,30 @@
-# is-the-model-done-training-yet
+# today you are
 
-> **Live:** https://beware-infiniteloop.github.io/is-the-model-done-yet/
+> **Live:** https://beware-infiniteloop.github.io/today-you-are/
 
-A one-page cursed training dashboard that answers the question every ML engineer has asked at 3 a.m.
+A single page. A giant weird animal. One line that explains who you are now.
+Tap for another. Space works too.
 
-![answer: NO](https://img.shields.io/badge/answer-NO-ef4444?style=for-the-badge)
+![a very important service](https://img.shields.io/badge/today_you_are-a_blobfish-fbbf24?style=for-the-badge)
 
-### Features
+### The cast
 
-- a very big **NO** that occasionally flashes **YES** and then immediately takes it back
-- loss curve that goes **up** (correct direction, no notes)
-- loss value that is `nan` except when it is a suspiciously large number of digits of π
-- GPU temperature climbing forever, VRAM pegged at 79.4 / 80.0 GB
-- a **STOP TRAINING** button that does not stop training
-- toasts from the group chat: *"ship it"*, *"we're so back"*, *"nan is a brand"*
-- `run · kraken-9b · attempt 847`
+capybara · axolotl · blobfish · star-nosed mole · dumbo octopus · aye-aye ·
+maned wolf · saiga antelope · pink fairy armadillo · thorny devil ·
+red-lipped batfish · naked mole-rat · proboscis monkey · shoebill ·
+japanese spider crab · mantis shrimp · pangolin · blue dragon · hoatzin ·
+tufted deer · patagonian mara · sea pig · fossa · tardigrade · narwhal ·
+colugo · yeti crab · okapi · ribbon eel · quokka · platypus
 
 ### Stack
 
-- `index.html`
+- `index.html` — fluid from 320px to ultrawide, no build step
+- images pulled live from the Wikipedia pageimages API (free, CC-licensed, credited in the corner)
 
 ### Why
 
-For fun. If it spoke to you, that is your problem.
+A single tap for low-stakes self-reinvention.
 
 ---
 
-Built by [@beware-infiniteloop](https://github.com/beware-infiniteloop) · a tiny monument to overfitting.
+Built by [@beware-infiniteloop](https://github.com/beware-infiniteloop).
