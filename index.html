@@ -2,222 +2,334 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>is the model done training yet?</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="No. But the loss is going up, so that's something.">
-<meta property="og:title" content="is the model done training yet?">
-<meta property="og:description" content="No. But the loss is going up, so that's something.">
+<title>today you are</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tap for another animal. That is who you are today.">
+<meta property="og:title" content="today you are">
+<meta property="og:description" content="Tap for another animal. That is who you are today.">
 <meta name="theme-color" content="#0a0612">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='78' font-size='88'>%F0%9F%94%81</text></svg>">
+<link rel="preconnect" href="https://en.wikipedia.org">
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='78' font-size='88'>%F0%9F%A6%A5</text></svg>">
 <style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   :root{
-    --bg:#0a0612; --panel:#1a1230; --ink:#e8e4f4; --mute:#8b7fa8;
-    --accent:#a78bfa; --red:#ef4444; --green:#4ade80; --amber:#fbbf24;
-    --grid:#2a1f45;
+    color-scheme:dark;
+    --bg:#0a0612; --panel:#120a1f; --line:#2a1f45;
+    --ink:#f5f0ff; --mute:#9b8fb8; --accent:#fbbf24;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden}
+  html,body{height:100%}
   body{
-    font-family:'JetBrains Mono', ui-monospace, Menlo, monospace;
-    background: radial-gradient(1200px 800px at 20% 10%, #1a0f30 0%, var(--bg) 60%);
-    color:var(--ink); line-height:1.3; -webkit-font-smoothing:antialiased;
+    font-family:'Inter',-apple-system,system-ui,'Segoe UI',sans-serif;
+    background: radial-gradient(1200px 800px at 50% -10%, #1a0f30 0%, var(--bg) 60%);
+    color:var(--ink);
+    min-height:100dvh; min-height:100svh;
+    display:flex;flex-direction:column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
   }
-  .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(255,255,255,.012) 3px,rgba(255,255,255,.012) 4px);mix-blend-mode:screen;z-index:3}
-  .grid{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:28px;height:100%}
-  @media (max-width:860px){
-    html,body{overflow:auto}
-    .grid{grid-template-columns:1fr;height:auto;min-height:100%;padding:16px;gap:14px}
-    .stage{min-height:70vh}
+  main{
+    flex:1; display:grid; place-items:center;
+    padding: clamp(10px, 2.5vw, 28px);
+    min-height:0; min-width:0;
   }
-  .stage{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg, #120a1f, #0a0612);border:1px solid var(--grid);border-radius:18px;padding:36px;position:relative;overflow:hidden}
-  .topbar{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse 1.6s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.35}}
-  .verdict{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
-  .verdict .word{font-weight:800;font-size:clamp(120px, 24vw, 280px);line-height:.85;letter-spacing:-0.06em;color:var(--red);text-shadow:0 0 50px rgba(239,68,68,.35);font-family:Inter,-apple-system,system-ui,sans-serif;transition:color .25s}
-  .verdict.yes .word{color:var(--green);text-shadow:0 0 50px rgba(74,222,128,.45)}
-  .verdict .caption{color:var(--mute);font-size:14px;letter-spacing:.06em;text-align:center;padding:0 16px}
-  .marquee{overflow:hidden;white-space:nowrap;color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-  .marquee span{display:inline-block;padding-left:100%;animation:scroll 60s linear infinite}
-  @keyframes scroll{to{transform:translateX(-100%)}}
-  .side{display:flex;flex-direction:column;gap:14px}
-  .panel{background:var(--panel);border:1px solid var(--grid);border-radius:14px;padding:16px}
-  .panel h3{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
-  .metric{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--grid)}
-  .metric:last-child{border-bottom:none}
-  .metric .k{color:var(--mute)}
-  .metric .v{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-  .metric .v.red{color:var(--red)} .metric .v.amber{color:var(--amber)} .metric .v.green{color:var(--green)}
-  .chart{height:140px} .chart svg{width:100%;height:100%;display:block}
-  .btn{display:block;width:100%;padding:12px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:transform .08s}
-  .btn:active{transform:scale(.98)}
-  .foot{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
-  .toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:5;max-width:280px}
-  .toast{background:var(--panel);border:1px solid var(--grid);padding:10px 14px;border-radius:10px;font-size:12px;color:var(--ink);animation:slide .4s ease-out, fade .4s ease-in 4.6s forwards}
-  @keyframes slide{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
-  @keyframes fade{to{opacity:0;transform:translateX(120%)}}
-  .signature{position:fixed;bottom:10px;left:14px;color:var(--mute);font-size:10px;letter-spacing:.14em;text-transform:uppercase;z-index:4}
-  .signature a{color:var(--accent);text-decoration:none}
-  @media (max-width:860px){.signature{position:static;padding:8px;text-align:center}}
+  .card{
+    position:relative;
+    width:100%;
+    max-width: min(92vw, 820px);
+    aspect-ratio: 4 / 5;
+    max-height: min(calc(100dvh - 130px), 86vh);
+    border-radius: clamp(14px, 2.4vw, 26px);
+    overflow:hidden;
+    background: var(--panel);
+    cursor:pointer;
+    box-shadow:
+      0 24px 80px -20px rgba(0,0,0,.6),
+      0 0 0 1px rgba(255,255,255,.04);
+    isolation:isolate;
+    touch-action:manipulation;
+    outline:none;
+  }
+  .card:focus-visible{box-shadow:0 0 0 3px var(--accent), 0 24px 80px -20px rgba(0,0,0,.6)}
+  .card img{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    object-fit:cover;
+    opacity:0;
+    transition: opacity .35s ease-out, transform .5s ease-out;
+    will-change: opacity, transform;
+    user-select:none; -webkit-user-drag:none;
+  }
+  .card img.show{opacity:1}
+  .card img.exit{opacity:0; transform:scale(1.04)}
+  .overlay{
+    position:absolute; inset:0;
+    background: linear-gradient(0deg, rgba(10,6,18,.94) 0%, rgba(10,6,18,.35) 48%, rgba(10,6,18,0) 72%);
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding: clamp(16px, 4vw, 36px);
+    z-index:2; pointer-events:none;
+  }
+  .tag{
+    font-size: clamp(11px, 1.6vw, 14px);
+    text-transform:uppercase; letter-spacing:.2em;
+    color:var(--mute); font-weight:500; margin-bottom:6px;
+  }
+  .name{
+    font-weight:800;
+    font-size: clamp(34px, 7.5vw, 76px);
+    line-height:.98; letter-spacing:-0.03em;
+    text-shadow: 0 2px 20px rgba(0,0,0,.6);
+    text-transform:lowercase;
+    text-wrap:balance;
+  }
+  .note{
+    margin-top: 10px;
+    font-size: clamp(13px, 2vw, 18px);
+    color:var(--ink);
+    max-width: 600px;
+    opacity:.92;
+    text-wrap:balance;
+  }
+  .hint{
+    position:absolute; top:12px; right:12px;
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(10,6,18,.6);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color:var(--ink); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    opacity:0; transition: opacity .25s;
+    z-index:3; pointer-events:none;
+  }
+  .card:hover .hint{opacity:.9}
+  @media (hover:none){.hint{display:none}}
+  .loading{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--mute); font-size:13px;
+    letter-spacing:.2em; text-transform:uppercase;
+    z-index:1;
+  }
+  .loading.hidden{display:none}
+  footer{
+    display:flex; justify-content:space-between; align-items:center;
+    gap: 14px;
+    padding: 8px clamp(12px,3vw,24px) max(14px, env(safe-area-inset-bottom));
+    color:var(--mute); font-size:12px;
+    letter-spacing:.06em;
+  }
+  footer .left{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  footer kbd{
+    font-family:'JetBrains Mono', ui-monospace, monospace;
+    font-size:11px;
+    padding: 2px 6px; border:1px solid var(--line); border-radius:4px;
+    background: var(--panel); color:var(--ink);
+  }
+  footer button{
+    background: transparent; border:1px solid var(--line);
+    color:var(--ink); font:inherit; font-size:12px;
+    letter-spacing:.14em; text-transform:uppercase;
+    padding: 8px 14px; border-radius: 999px; cursor:pointer;
+    transition: transform .08s, background .12s, border-color .12s;
+  }
+  footer button:hover{background:var(--panel); border-color:#3a2a5f}
+  footer button:active{transform:scale(.97)}
+  footer a{color:var(--accent); text-decoration:none}
+  .credit{
+    position:absolute; left:14px; bottom:12px;
+    color: rgba(245,240,255,.55);
+    font-size: 10px; letter-spacing:.14em; text-transform:uppercase;
+    z-index:3; pointer-events:auto;
+    text-decoration:none;
+  }
+  .credit:hover{color:var(--ink)}
+  @media (max-width: 620px){
+    footer{font-size:11px}
+    footer .shortcut{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card img{transition: opacity .15s linear; transform:none !important}
+  }
 </style>
 </head>
 <body>
-<div class="scan"></div>
-<div class="grid">
-  <div class="stage">
-    <div class="topbar">
-      <div class="dot"></div>
-      <div>live</div>
-      <div style="color:var(--ink)">run · kraken-9b · attempt 847</div>
+<main>
+  <div class="card" id="card" role="button" tabindex="0" aria-label="tap for another weird animal">
+    <div class="loading" id="loading">summoning…</div>
+    <img id="imgA" alt="">
+    <img id="imgB" alt="">
+    <div class="overlay">
+      <div class="tag">today you are a</div>
+      <div class="name" id="name">—</div>
+      <div class="note" id="note">—</div>
     </div>
-    <div class="verdict" id="verdict">
-      <div class="word" id="word">NO</div>
-      <div class="caption" id="caption">the model is still training.</div>
-    </div>
-    <div>
-      <div class="marquee"><span>warming up optimizers · loading dataset · resharding · the loss is a construct · did you remember to call .zero_grad() · just one more epoch · the gradients are vibes · the validation set is also the training set · shhh it's thinking · adam will save us · nan is a brand · </span></div>
-      <div class="foot">
-        <div>epoch <span id="epochFoot">1</span> / ∞</div>
-        <div>uptime <span id="uptime">00:00:00</span></div>
-      </div>
-    </div>
+    <div class="hint">tap for another</div>
+    <a class="credit" id="credit" href="#" target="_blank" rel="noopener">img · wikipedia</a>
   </div>
-  <div class="side">
-    <div class="panel">
-      <h3>Training Metrics</h3>
-      <div class="metric"><div class="k">epoch</div><div class="v" id="epoch">1</div></div>
-      <div class="metric"><div class="k">step</div><div class="v" id="step">0</div></div>
-      <div class="metric"><div class="k">loss</div><div class="v red" id="loss">nan</div></div>
-      <div class="metric"><div class="k">val_loss</div><div class="v red" id="valloss">nan</div></div>
-      <div class="metric"><div class="k">learning rate</div><div class="v" id="lr">3.00e-4</div></div>
-      <div class="metric"><div class="k">batch size</div><div class="v" id="bs">2</div></div>
-    </div>
-    <div class="panel">
-      <h3>Hardware</h3>
-      <div class="metric"><div class="k">gpu temp</div><div class="v amber" id="gpu">72.0°C</div></div>
-      <div class="metric"><div class="k">vram</div><div class="v" id="vram">79.4 / 80.0 GB</div></div>
-      <div class="metric"><div class="k">power</div><div class="v" id="power">412W</div></div>
-      <div class="metric"><div class="k">throughput</div><div class="v" id="tps">0.30 tok/s</div></div>
-    </div>
-    <div class="panel">
-      <h3>Loss Curve <span style="color:var(--red);font-weight:700">↑</span></h3>
-      <div class="chart"><svg viewBox="0 0 300 140" preserveAspectRatio="none">
-        <line x1="0" y1="135" x2="300" y2="135" stroke="var(--grid)" stroke-dasharray="2 4"/>
-        <line x1="0" y1="105" x2="300" y2="105" stroke="var(--grid)" stroke-dasharray="2 4"/>
-        <line x1="0" y1="75" x2="300" y2="75" stroke="var(--grid)" stroke-dasharray="2 4"/>
-        <line x1="0" y1="45" x2="300" y2="45" stroke="var(--grid)" stroke-dasharray="2 4"/>
-        <line x1="0" y1="15" x2="300" y2="15" stroke="var(--green)" stroke-dasharray="4 4" stroke-opacity=".35"/>
-        <polyline id="lossline" fill="none" stroke="var(--red)" stroke-width="2" points=""/>
-      </svg></div>
-    </div>
-    <div class="panel">
-      <button class="btn" id="stop">⏹ STOP TRAINING</button>
-      <div style="margin-top:8px;font-size:11px;color:var(--mute);text-align:center">tried to stop: <span id="tries">0</span></div>
-    </div>
+</main>
+<footer>
+  <div class="left">
+    <button id="next" aria-label="new animal">new one</button>
+    <span class="shortcut">or <kbd>space</kbd></span>
   </div>
-</div>
-<div class="toasts" id="toasts"></div>
-<div class="signature">built by <a href="https://github.com/beware-infiniteloop">@beware-infiniteloop</a> · a tiny monument to overfitting</div>
+  <div>built by <a href="https://github.com/beware-infiniteloop">@beware-infiniteloop</a></div>
+</footer>
 <script>
-const $ = id => document.getElementById(id);
-const t0 = Date.now();
-let epoch=1, step=0, points=[], tries=0, gpu=72;
-
-const fmt = s => {
-  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=Math.floor(s%60);
-  return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
-};
-
-function pushPoint(y){
-  points.push(y);
-  if(points.length>60) points.shift();
-  const max=Math.max(...points,1), min=Math.min(...points,0);
-  const path = points.map((p,i)=>{
-    const x = i/Math.max(points.length-1,1)*300;
-    const yy = 135 - ((p-min)/Math.max(max-min,1))*120;
-    return `${x.toFixed(1)},${yy.toFixed(1)}`;
-  }).join(' ');
-  $('lossline').setAttribute('points', path);
-}
-
-const sayings = [
-  "promising!","the loss went up but vibes are high","try more data",
-  "lr too high maybe","gradient looks great","this is actually fine",
-  "ship it","big if true","bet","adam will save us",
-  "cosine decay would like a word","overfit is just fit if you're confident",
-  "softmax temperature: 420","we're so back","it's joever","nan is a brand",
-  "did you unfreeze the layers?","the val set is just the train set wearing glasses"
+const animals = [
+  { t:"Capybara",                name:"capybara",            notes:["serene. unbothered. secretly in charge.","the main character of every pond.","everybody's friend. no exceptions."] },
+  { t:"Axolotl",                 name:"axolotl",             notes:["you are frilly. you are forever a baby.","if cornered, grow new gills.","smiling because you can't stop."] },
+  { t:"Psychrolutes marcidus",   name:"blobfish",            notes:["only looks sad at the surface. down there, you're thriving.","leaning into the sag.","soft in every dimension."] },
+  { t:"Star-nosed mole",         name:"star-nosed mole",     notes:["22 tiny fingers for a nose. yes.","eats faster than you can blink.","no one gets it. that's fine."] },
+  { t:"Grimpoteuthis",            name:"dumbo octopus",       notes:["floating is a lifestyle.","the ears are vestigial, the glamour is real.","deep sea, soft attitude."] },
+  { t:"Aye-aye",                 name:"aye-aye",             notes:["one unreasonably long finger. use it wisely.","malagasy excellence.","tapping on trees to hear lunch."] },
+  { t:"Maned wolf",              name:"maned wolf",          notes:["smell: pungent. demeanor: aloof. legs: unreasonable.","neither wolf nor fox. above the discourse.","standing taller than expected."] },
+  { t:"Saiga antelope",          name:"saiga antelope",      notes:["the nose is a filter and a vibe.","ice age energy, still intact.","filtering steppe dust since the mammoths."] },
+  { t:"Pink fairy armadillo",    name:"pink fairy armadillo",notes:["small. pink. armored. yours.","mostly asleep underground. same.","tiny. but tiny on purpose."] },
+  { t:"Thorny devil",            name:"thorny devil",        notes:["drinks water through your feet. figurative, probably.","every direction is a texture.","walking in two directions, mentally."] },
+  { t:"Red-lipped batfish",      name:"red-lipped batfish",  notes:["the lipstick is a statement.","walks the sea floor on small bad hands.","terrible swimmer. great look."] },
+  { t:"Naked mole-rat",          name:"naked mole-rat",      notes:["eusocial, nearly immortal, perpetually furious.","your queen is listening.","tolerates no pain, no oxygen, no nonsense."] },
+  { t:"Proboscis monkey",        name:"proboscis monkey",    notes:["big nose. bigger presence.","belly out. belly proud.","honking at the mangroves."] },
+  { t:"Shoebill",                name:"shoebill",            notes:["stares and stares and stares.","the bill is a shoe. also a problem.","you can and should bow back."] },
+  { t:"Japanese spider crab",    name:"japanese spider crab",notes:["thirteen feet across. normal day.","quietly outliving you.","lurking at 300 metres, fine with it."] },
+  { t:"Mantis shrimp",           name:"mantis shrimp",       notes:["sees colours you can't imagine. punches at 23 m/s.","every molt is a glow-up.","throwing hands in 16 kinds of light."] },
+  { t:"Pangolin",                name:"pangolin",            notes:["living pinecone.","roll up and problems become negligible.","scaly, shy, correct."] },
+  { t:"Glaucus atlanticus",      name:"blue dragon",         notes:["half an inch long. eats portuguese man o' war for breakfast.","drifts on surface tension. imitate.","blue because the ocean told you to be."] },
+  { t:"Hoatzin",                 name:"hoatzin",             notes:["smells like a dumpster. we love them for it.","chicks have claws on their wings — you were born ready.","fermenting leaves in a specialized crop. noble."] },
+  { t:"Tufted deer",             name:"tufted deer",         notes:["two tiny fangs. normal deer otherwise.","fangs are for emphasis, not biting.","shy, slightly goth."] },
+  { t:"Patagonian mara",         name:"patagonian mara",     notes:["a hare pretending to be a tiny deer.","pair-bonded for life. good for them.","sitting upright like a very polite dog."] },
+  { t:"Sea pig",                 name:"sea pig",             notes:["you are wobbling across the deep sea floor. slowly. together.","holothurian royalty.","a sausage with intentions."] },
+  { t:"Fossa (animal)",          name:"fossa",               notes:["madagascar's top cat. not actually a cat.","retractable claws. optional ego.","climbing head-first down trees for no one."] },
+  { t:"Tardigrade",              name:"tardigrade",          notes:["cannot be killed by vacuum, radiation, or vibes.","eight tiny legs. zero concerns.","briefly dead, always coming back."] },
+  { t:"Narwhal",                 name:"narwhal",             notes:["the tooth is on the outside. keep going.","unicorn of the sea, mostly accurate.","sensitive tusk. sensitive soul."] },
+  { t:"Colugo",                  name:"colugo",              notes:["glides between trees like a damp towel.","not flying, not falling — negotiating.","hanging upside down and judging the forest."] },
+  { t:"Yeti crab",               name:"yeti crab",           notes:["hairy arms. warm vents. farming bacteria. deep-sea hygge.","lives on underwater volcanoes. understandable.","working out in a hydrothermal sauna."] },
+  { t:"Okapi",                   name:"okapi",               notes:["giraffe energy, zebra legs, forest ghost.","probably watching you right now.","the congo's best kept secret."] },
+  { t:"Ribbon eel",              name:"ribbon eel",          notes:["changes sex, changes colour, changes everything.","do your own thing.","noodle with an opinion."] },
+  { t:"Quokka",                  name:"quokka",              notes:["cannot stop smiling. no plans to.","would like a selfie, respectfully.","forty centimetres of serotonin."] },
+  { t:"Platypus",                name:"platypus",            notes:["mammal, bird-beak, egg-layer, venomous foot.","the committee lost control.","still, somehow, elegant."] },
 ];
 
-function toast(msg){
-  const el = document.createElement('div');
-  el.className='toast';
-  el.textContent=msg;
-  $('toasts').appendChild(el);
-  setTimeout(()=>el.remove(),5200);
+const card    = document.getElementById('card');
+const nameEl  = document.getElementById('name');
+const noteEl  = document.getElementById('note');
+const credit  = document.getElementById('credit');
+const loading = document.getElementById('loading');
+const imgA    = document.getElementById('imgA');
+const imgB    = document.getElementById('imgB');
+const nextBtn = document.getElementById('next');
+let curImg = imgA, offImg = imgB;
+let busy = false, lastIdx = -1;
+const seen = new Set();
+let preloaded = null; // {animal, url, img}
+
+async function fetchImage(title){
+  const api = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=1400&origin=*`;
+  try{
+    const r = await fetch(api);
+    const j = await r.json();
+    const pages = j.query && j.query.pages;
+    for(const k in pages){
+      const p = pages[k];
+      if(p.thumbnail && p.thumbnail.source) return p.thumbnail.source;
+    }
+  }catch(_){}
+  return null;
 }
 
-const piTail = "414159265358979323846264338327950288419716939937510582097494459230781640628620899";
-let lossIdx = 0;
+function pickAnimal(){
+  // Avoid same twice in a row; cycle through pool before repeating when possible.
+  if(seen.size >= animals.length) seen.clear();
+  let i, tries = 0;
+  do {
+    i = Math.floor(Math.random()*animals.length);
+    tries++;
+  } while((i===lastIdx || seen.has(i)) && tries < 40);
+  seen.add(i); lastIdx = i;
+  return { animal: animals[i], idx: i };
+}
 
-function tick(){
-  step++;
-  if(step % 420 === 0) epoch++;
+function preloadImage(url){
+  return new Promise(res => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
 
-  $('uptime').textContent = fmt((Date.now()-t0)/1000);
-
-  if(Math.random()<0.15){
-    lossIdx = (lossIdx+1)%piTail.length;
-    const digits = 10 + (lossIdx%30);
-    $('loss').textContent = "2."+piTail.slice(0,digits);
-  } else {
-    $('loss').textContent = 'nan';
+async function preloadNext(){
+  for(let attempts=0; attempts<5; attempts++){
+    const { animal } = pickAnimal();
+    const url = await fetchImage(animal.t);
+    if(!url) continue;
+    const img = await preloadImage(url);
+    if(!img) continue;
+    preloaded = { animal, url };
+    return;
   }
-  if(Math.random()<0.1){
-    $('valloss').textContent = (2.4 + Math.random()*40 + step*0.0001).toFixed(2);
+}
+
+function render(animal, url){
+  offImg.src = url;
+  offImg.alt = animal.name;
+  curImg.classList.remove('show'); curImg.classList.add('exit');
+  // force reflow so the new img triggers transition
+  void offImg.offsetWidth;
+  offImg.classList.remove('exit'); offImg.classList.add('show');
+  nameEl.textContent = animal.name;
+  noteEl.textContent = animal.notes[Math.floor(Math.random()*animal.notes.length)];
+  credit.href = `https://en.wikipedia.org/wiki/${encodeURIComponent(animal.t)}`;
+  credit.textContent = `img · ${animal.name} · wikipedia`;
+  // swap buffers
+  const tmp = curImg; curImg = offImg; offImg = tmp;
+}
+
+async function reveal(){
+  if(busy) return;
+  busy = true;
+  // Use the preloaded pair if ready
+  if(preloaded){
+    loading.classList.add('hidden');
+    const { animal, url } = preloaded;
+    preloaded = null;
+    render(animal, url);
+    preloadNext(); // start next one
+    setTimeout(()=>{ busy = false; }, 280);
+    return;
   }
-
-  $('epoch').textContent = epoch;
-  $('epochFoot').textContent = epoch;
-  $('step').textContent = step.toLocaleString();
-  $('lr').textContent = (3e-4 * Math.exp(-step*0.0001)).toExponential(2);
-  $('bs').textContent = Math.random()<0.02 ? '1 (oom)' : '2';
-
-  gpu += (Math.random()-0.42)*0.3;
-  gpu = Math.min(99, Math.max(68, gpu));
-  $('gpu').textContent = gpu.toFixed(1)+'°C';
-  $('vram').textContent = (79.4 + Math.sin(step*0.01)*0.3).toFixed(1)+' / 80.0 GB';
-  $('power').textContent = Math.floor(380 + Math.random()*60)+'W';
-  $('tps').textContent = (0.2 + Math.random()*0.3).toFixed(2)+' tok/s';
-
-  pushPoint(Math.log1p(step*0.01) + Math.random()*0.4 + step*0.0004);
+  // No preload yet — fetch directly
+  loading.classList.remove('hidden');
+  for(let attempts=0; attempts<5; attempts++){
+    const { animal } = pickAnimal();
+    const url = await fetchImage(animal.t);
+    if(!url) continue;
+    const img = await preloadImage(url);
+    if(!img) continue;
+    loading.classList.add('hidden');
+    render(animal, url);
+    preloadNext();
+    setTimeout(()=>{ busy = false; }, 280);
+    return;
+  }
+  loading.textContent = "couldn't summon. tap again.";
+  busy = false;
 }
 
-function flashYes(){
-  const v=$('verdict'), w=$('word'), c=$('caption');
-  v.classList.add('yes'); w.textContent='YES'; c.textContent='...just kidding.';
-  setTimeout(()=>{
-    v.classList.remove('yes'); w.textContent='NO'; c.textContent='the model is still training.';
-  }, 900);
-}
-
-const stopReplies = [
-  "are you sure? there are 23 epochs left",
-  "you can't stop now — loss is almost converging",
-  "that would require detaching the graph first",
-  "nope — resuming from checkpoint 0000041",
-  "button is for decoration",
-  "stopping... just kidding"
-];
-$('stop').addEventListener('click', ()=>{
-  tries++; $('tries').textContent = tries;
-  toast(stopReplies[tries % stopReplies.length]);
+card.addEventListener('click', reveal);
+nextBtn.addEventListener('click', e => { e.stopPropagation(); reveal(); });
+window.addEventListener('keydown', e => {
+  const tag = e.target && e.target.tagName;
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){
+    e.preventDefault(); reveal();
+  }
 });
+// Tap on footer button shouldn't bubble to card
+document.querySelector('footer').addEventListener('click', e => e.stopPropagation());
+// Credit link shouldn't trigger reveal
+credit.addEventListener('click', e => e.stopPropagation());
 
-setInterval(tick, 180);
-setInterval(()=>{ if(Math.random()<0.6) toast(sayings[Math.floor(Math.random()*sayings.length)]); }, 4800);
-setInterval(flashYes, 14000);
-tick();
+reveal();
 </script>
 </body>
 </html>
