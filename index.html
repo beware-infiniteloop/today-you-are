@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>is the model done training yet?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="No. But the loss is going up, so that's something.">
+<meta property="og:title" content="is the model done training yet?">
+<meta property="og:description" content="No. But the loss is going up, so that's something.">
+<meta name="theme-color" content="#0a0612">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='78' font-size='88'>%F0%9F%94%81</text></svg>">
+<style>
+  :root{
+    --bg:#0a0612; --panel:#1a1230; --ink:#e8e4f4; --mute:#8b7fa8;
+    --accent:#a78bfa; --red:#ef4444; --green:#4ade80; --amber:#fbbf24;
+    --grid:#2a1f45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'JetBrains Mono', ui-monospace, Menlo, monospace;
+    background: radial-gradient(1200px 800px at 20% 10%, #1a0f30 0%, var(--bg) 60%);
+    color:var(--ink); line-height:1.3; -webkit-font-smoothing:antialiased;
+  }
+  .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(255,255,255,.012) 3px,rgba(255,255,255,.012) 4px);mix-blend-mode:screen;z-index:3}
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:28px;height:100%}
+  @media (max-width:860px){
+    html,body{overflow:auto}
+    .grid{grid-template-columns:1fr;height:auto;min-height:100%;padding:16px;gap:14px}
+    .stage{min-height:70vh}
+  }
+  .stage{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg, #120a1f, #0a0612);border:1px solid var(--grid);border-radius:18px;padding:36px;position:relative;overflow:hidden}
+  .topbar{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .verdict{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
+  .verdict .word{font-weight:800;font-size:clamp(120px, 24vw, 280px);line-height:.85;letter-spacing:-0.06em;color:var(--red);text-shadow:0 0 50px rgba(239,68,68,.35);font-family:Inter,-apple-system,system-ui,sans-serif;transition:color .25s}
+  .verdict.yes .word{color:var(--green);text-shadow:0 0 50px rgba(74,222,128,.45)}
+  .verdict .caption{color:var(--mute);font-size:14px;letter-spacing:.06em;text-align:center;padding:0 16px}
+  .marquee{overflow:hidden;white-space:nowrap;color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .marquee span{display:inline-block;padding-left:100%;animation:scroll 60s linear infinite}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--grid);border-radius:14px;padding:16px}
+  .panel h3{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+  .metric{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--grid)}
+  .metric:last-child{border-bottom:none}
+  .metric .k{color:var(--mute)}
+  .metric .v{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .metric .v.red{color:var(--red)} .metric .v.amber{color:var(--amber)} .metric .v.green{color:var(--green)}
+  .chart{height:140px} .chart svg{width:100%;height:100%;display:block}
+  .btn{display:block;width:100%;padding:12px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .foot{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
+  .toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:5;max-width:280px}
+  .toast{background:var(--panel);border:1px solid var(--grid);padding:10px 14px;border-radius:10px;font-size:12px;color:var(--ink);animation:slide .4s ease-out, fade .4s ease-in 4.6s forwards}
+  @keyframes slide{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes fade{to{opacity:0;transform:translateX(120%)}}
+  .signature{position:fixed;bottom:10px;left:14px;color:var(--mute);font-size:10px;letter-spacing:.14em;text-transform:uppercase;z-index:4}
+  .signature a{color:var(--accent);text-decoration:none}
+  @media (max-width:860px){.signature{position:static;padding:8px;text-align:center}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div class="grid">
+  <div class="stage">
+    <div class="topbar">
+      <div class="dot"></div>
+      <div>live</div>
+      <div style="color:var(--ink)">run · kraken-9b · attempt 847</div>
+    </div>
+    <div class="verdict" id="verdict">
+      <div class="word" id="word">NO</div>
+      <div class="caption" id="caption">the model is still training.</div>
+    </div>
+    <div>
+      <div class="marquee"><span>warming up optimizers · loading dataset · resharding · the loss is a construct · did you remember to call .zero_grad() · just one more epoch · the gradients are vibes · the validation set is also the training set · shhh it's thinking · adam will save us · nan is a brand · </span></div>
+      <div class="foot">
+        <div>epoch <span id="epochFoot">1</span> / ∞</div>
+        <div>uptime <span id="uptime">00:00:00</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="panel">
+      <h3>Training Metrics</h3>
+      <div class="metric"><div class="k">epoch</div><div class="v" id="epoch">1</div></div>
+      <div class="metric"><div class="k">step</div><div class="v" id="step">0</div></div>
+      <div class="metric"><div class="k">loss</div><div class="v red" id="loss">nan</div></div>
+      <div class="metric"><div class="k">val_loss</div><div class="v red" id="valloss">nan</div></div>
+      <div class="metric"><div class="k">learning rate</div><div class="v" id="lr">3.00e-4</div></div>
+      <div class="metric"><div class="k">batch size</div><div class="v" id="bs">2</div></div>
+    </div>
+    <div class="panel">
+      <h3>Hardware</h3>
+      <div class="metric"><div class="k">gpu temp</div><div class="v amber" id="gpu">72.0°C</div></div>
+      <div class="metric"><div class="k">vram</div><div class="v" id="vram">79.4 / 80.0 GB</div></div>
+      <div class="metric"><div class="k">power</div><div class="v" id="power">412W</div></div>
+      <div class="metric"><div class="k">throughput</div><div class="v" id="tps">0.30 tok/s</div></div>
+    </div>
+    <div class="panel">
+      <h3>Loss Curve <span style="color:var(--red);font-weight:700">↑</span></h3>
+      <div class="chart"><svg viewBox="0 0 300 140" preserveAspectRatio="none">
+        <line x1="0" y1="135" x2="300" y2="135" stroke="var(--grid)" stroke-dasharray="2 4"/>
+        <line x1="0" y1="105" x2="300" y2="105" stroke="var(--grid)" stroke-dasharray="2 4"/>
+        <line x1="0" y1="75" x2="300" y2="75" stroke="var(--grid)" stroke-dasharray="2 4"/>
+        <line x1="0" y1="45" x2="300" y2="45" stroke="var(--grid)" stroke-dasharray="2 4"/>
+        <line x1="0" y1="15" x2="300" y2="15" stroke="var(--green)" stroke-dasharray="4 4" stroke-opacity=".35"/>
+        <polyline id="lossline" fill="none" stroke="var(--red)" stroke-width="2" points=""/>
+      </svg></div>
+    </div>
+    <div class="panel">
+      <button class="btn" id="stop">⏹ STOP TRAINING</button>
+      <div style="margin-top:8px;font-size:11px;color:var(--mute);text-align:center">tried to stop: <span id="tries">0</span></div>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="signature">built by <a href="https://github.com/beware-infiniteloop">@beware-infiniteloop</a> · a tiny monument to overfitting</div>
+<script>
+const $ = id => document.getElementById(id);
+const t0 = Date.now();
+let epoch=1, step=0, points=[], tries=0, gpu=72;
+
+const fmt = s => {
+  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=Math.floor(s%60);
+  return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
+};
+
+function pushPoint(y){
+  points.push(y);
+  if(points.length>60) points.shift();
+  const max=Math.max(...points,1), min=Math.min(...points,0);
+  const path = points.map((p,i)=>{
+    const x = i/Math.max(points.length-1,1)*300;
+    const yy = 135 - ((p-min)/Math.max(max-min,1))*120;
+    return `${x.toFixed(1)},${yy.toFixed(1)}`;
+  }).join(' ');
+  $('lossline').setAttribute('points', path);
+}
+
+const sayings = [
+  "promising!","the loss went up but vibes are high","try more data",
+  "lr too high maybe","gradient looks great","this is actually fine",
+  "ship it","big if true","bet","adam will save us",
+  "cosine decay would like a word","overfit is just fit if you're confident",
+  "softmax temperature: 420","we're so back","it's joever","nan is a brand",
+  "did you unfreeze the layers?","the val set is just the train set wearing glasses"
+];
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className='toast';
+  el.textContent=msg;
+  $('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),5200);
+}
+
+const piTail = "414159265358979323846264338327950288419716939937510582097494459230781640628620899";
+let lossIdx = 0;
+
+function tick(){
+  step++;
+  if(step % 420 === 0) epoch++;
+
+  $('uptime').textContent = fmt((Date.now()-t0)/1000);
+
+  if(Math.random()<0.15){
+    lossIdx = (lossIdx+1)%piTail.length;
+    const digits = 10 + (lossIdx%30);
+    $('loss').textContent = "2."+piTail.slice(0,digits);
+  } else {
+    $('loss').textContent = 'nan';
+  }
+  if(Math.random()<0.1){
+    $('valloss').textContent = (2.4 + Math.random()*40 + step*0.0001).toFixed(2);
+  }
+
+  $('epoch').textContent = epoch;
+  $('epochFoot').textContent = epoch;
+  $('step').textContent = step.toLocaleString();
+  $('lr').textContent = (3e-4 * Math.exp(-step*0.0001)).toExponential(2);
+  $('bs').textContent = Math.random()<0.02 ? '1 (oom)' : '2';
+
+  gpu += (Math.random()-0.42)*0.3;
+  gpu = Math.min(99, Math.max(68, gpu));
+  $('gpu').textContent = gpu.toFixed(1)+'°C';
+  $('vram').textContent = (79.4 + Math.sin(step*0.01)*0.3).toFixed(1)+' / 80.0 GB';
+  $('power').textContent = Math.floor(380 + Math.random()*60)+'W';
+  $('tps').textContent = (0.2 + Math.random()*0.3).toFixed(2)+' tok/s';
+
+  pushPoint(Math.log1p(step*0.01) + Math.random()*0.4 + step*0.0004);
+}
+
+function flashYes(){
+  const v=$('verdict'), w=$('word'), c=$('caption');
+  v.classList.add('yes'); w.textContent='YES'; c.textContent='...just kidding.';
+  setTimeout(()=>{
+    v.classList.remove('yes'); w.textContent='NO'; c.textContent='the model is still training.';
+  }, 900);
+}
+
+const stopReplies = [
+  "are you sure? there are 23 epochs left",
+  "you can't stop now — loss is almost converging",
+  "that would require detaching the graph first",
+  "nope — resuming from checkpoint 0000041",
+  "button is for decoration",
+  "stopping... just kidding"
+];
+$('stop').addEventListener('click', ()=>{
+  tries++; $('tries').textContent = tries;
+  toast(stopReplies[tries % stopReplies.length]);
+});
+
+setInterval(tick, 180);
+setInterval(()=>{ if(Math.random()<0.6) toast(sayings[Math.floor(Math.random()*sayings.length)]); }, 4800);
+setInterval(flashYes, 14000);
+tick();
+</script>
+</body>
+</html>
